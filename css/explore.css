@@ -557,3 +557,40 @@
     font-size: 0.85rem;
     font-weight: 600;
 }
+
+
+/* ===== Venue cards with a photo, fully clickable ===== */
+
+.venue-card {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+}
+
+.venue-card-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: #E8F0E9;
+}
+
+.venue-card-body { padding: 22px; }
+
+/* The name link is stretched over the whole card, so the card is one big link */
+.venue-card h3 a { color: inherit; text-decoration: none; }
+
+.venue-card h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.venue-card h3 a:focus-visible::after {
+    outline: 3px solid #F4B942;
+    outline-offset: -3px;
+    border-radius: 14px;
+}
+
+/* The request link stays clickable on top of the stretched link */
+.venue-card .request-link { position: relative; z-index: 2; }

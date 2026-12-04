@@ -1,5 +1,5 @@
 /**
- * SEARCH, SORT AND DISPLAY (Member 2)
+ * SEARCH, SORT AND DISPLAY (Josh)
  * Uses the "venues" array that explore.php writes into the page
  * and the functions in filters.js.
  */
@@ -37,7 +37,18 @@ function renderVenues(items) {
     const card = document.createElement("article");
     card.className = "venue-card";
 
-    let html = "<h3>" + escapeHtml(v.name) + "</h3>";
+    let html = "";
+
+    // Photo at the top of the card (only when the venue has one).
+    // alt is empty because the venue name right below already describes it.
+    if (v.image) {
+      html += '<img class="venue-card-img" src="' + escapeHtml(v.image) + '" alt="" loading="lazy">';
+    }
+
+    html += '<div class="venue-card-body">';
+
+    // The name is a link; CSS stretches it so the whole card is clickable.
+    html += '<h3><a href="venue-details.php?id=' + v.id + '">' + escapeHtml(v.name) + "</a></h3>";
     if (v.parentVenue) {
       html += "<p>" + escapeHtml(v.parentVenue) + "</p>";
     }
@@ -61,6 +72,8 @@ function renderVenues(items) {
 
     const rating = v.rating === null ? "no reviews yet" : v.rating;
     html += "<p>Score: " + v.score + "/100 | Rating: " + rating + "</p>";
+
+    html += "</div>";
 
     card.innerHTML = html;
     venueList.appendChild(card);
