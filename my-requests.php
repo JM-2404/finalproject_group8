@@ -1,6 +1,6 @@
 <?php
 /**
- * MY REQUESTS (Member 2)
+ * 
  * Lists every request the logged-in user has sent to venues.
  */
 // Sends visitors who are not logged in to login.php, then back here.

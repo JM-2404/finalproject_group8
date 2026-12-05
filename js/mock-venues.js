@@ -18,7 +18,7 @@ const venues = [
   },
   {
     id: 2,
-    name: "Engineering Building",
+    name: "Fab Lab",
     location: "Ashesi University, Berekuso",
     parentVenue: "Ashesi University Campus",
     category: "Academic",

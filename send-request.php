@@ -1,6 +1,6 @@
 <?php
 /**
- * SEND A REQUEST TO A VENUE (Member 2)
+ * SEND A REQUEST TO A VENUE 
  * The form a user fills in to ask a venue about accessibility features.
  */
 // auth-check.php sends visitors who are not logged in to login.php,
