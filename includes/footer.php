@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/contact-info.php'; ?>
 
 <footer class="site-footer">
     <div class="container footer-grid">
@@ -27,15 +28,23 @@
 
         <div class="footer-column">
             <h3>About</h3>
-            <a href="about.php">Our Mission</a>
+            <a href="about.php#mission">Our Mission</a>
+            <a href="about.php#team">Meet the Team</a>
             <a href="register.php">Join AccessAble</a>
             <a href="login.php">Log In</a>
         </div>
 
         <div class="footer-column">
             <h3>Get in touch</h3>
-            <a href="mailto:hello@accessable.example">Contact Us</a>
-            <p>Ghana</p>
+            <a href="mailto:<?= htmlspecialchars(CONTACT_EMAIL) ?>">
+                <span aria-hidden="true">&#9993;</span>
+                <?= htmlspecialchars(CONTACT_EMAIL) ?>
+            </a>
+            <a href="tel:<?= htmlspecialchars(CONTACT_PHONE_LINK) ?>">
+                <span aria-hidden="true">&#9742;</span>
+                <?= htmlspecialchars(CONTACT_PHONE) ?>
+            </a>
+            <p><?= htmlspecialchars(CONTACT_LOCATION) ?></p>
         </div>
 
     </div>

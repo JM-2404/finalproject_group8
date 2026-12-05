@@ -396,3 +396,9 @@ p {
         padding: 20px 0;
     }
 }
+
+/* Logged-in greeting in the navigation */
+.nav-user-name {
+    font-weight: 700;
+    color: #153D35;
+}

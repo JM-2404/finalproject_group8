@@ -1,4 +1,3 @@
-
 /* =========================================
    ACCESSABLE - HOMEPAGE STYLES
 ========================================= */
@@ -97,7 +96,7 @@
     z-index: 2;
 }
 
-.hero-image-wrapper > img {
+.hero-image-wrapper>img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -108,11 +107,9 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        180deg,
-        transparent 60%,
-        rgba(21, 61, 53, 0.15)
-    );
+    background: linear-gradient(180deg,
+            transparent 60%,
+            rgba(21, 61, 53, 0.15));
     border-radius: inherit;
     pointer-events: none;
 }
@@ -238,7 +235,7 @@
     border-radius: 9px;
 }
 
-.input-wrapper > span {
+.input-wrapper>span {
     font-size: 21px;
     color: var(--muted);
 }
@@ -329,7 +326,7 @@
     margin: 10px 0;
 }
 
-.venue-info > p {
+.venue-info>p {
     font-size: 12px;
     line-height: 1.8;
     min-height: 65px;
@@ -554,4 +551,247 @@
 .cta-container p {
     font-size: 13px;
     max-width: 520px;
+}
+
+
+/* ===== Home page additions ===== */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Photo credit under the hero photo */
+.hero-credit {
+    position: relative;
+    z-index: 3;
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+}
+
+.hero-credit a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* Live stats strip */
+.stats-strip {
+    padding: 22px 0 0;
+}
+
+.stats-strip .stats-grid {
+    background: var(--primary);
+    border-radius: var(--radius);
+    padding: 26px 30px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stats-grid p {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #DCE8E0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.stats-grid strong {
+    font-family: 'Manrope', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    color: #F4B942;
+    line-height: 1.1;
+}
+
+/* Top rated for accessibility */
+.top-rated-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.top-card {
+    position: relative;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.top-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+}
+
+.top-card-media {
+    position: relative;
+    height: 150px;
+    background: linear-gradient(135deg, #EEF5EF 0%, #DDEBDF 100%);
+}
+
+.top-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.top-card-body {
+    padding: 20px 18px 18px;
+}
+
+.top-card h3 {
+    font-size: 16px;
+    margin: 8px 64px 6px 0;
+}
+
+/* The name link covers the whole card */
+.top-card h3 a {
+    color: inherit;
+}
+
+.top-card h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.top-card h3 a:focus-visible::after {
+    outline: 3px solid #F4B942;
+    outline-offset: -3px;
+    border-radius: var(--radius);
+}
+
+.top-card-meta {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.top-card-meta span {
+    color: #B7791F;
+}
+
+.home-score {
+    position: absolute;
+    right: 12px;
+    bottom: -26px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    padding: 3px;
+    box-shadow: 0 4px 12px rgba(21, 61, 53, 0.18);
+}
+
+.home-score svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.home-score .ring-track {
+    fill: none;
+    stroke: #E3EAE4;
+    stroke-width: 12;
+}
+
+.home-score .ring-value {
+    fill: none;
+    stroke: #1F7A45;
+    stroke-width: 12;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 60px 60px;
+}
+
+.home-score.score-mid .ring-value {
+    stroke: #B7791F;
+}
+
+.home-score.score-low .ring-value {
+    stroke: #B3261E;
+}
+
+.home-score .ring-number {
+    text-anchor: middle;
+    font-family: 'Manrope', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    fill: #153D35;
+}
+
+/* Feature cards are now links into Explore */
+a.feature-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.feature-card:focus-visible {
+    outline: 3px solid #F4B942;
+    outline-offset: 3px;
+}
+
+.feature-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 900px) {
+
+    .stats-grid,
+    .top-rated-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+
+    .stats-grid,
+    .top-rated-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .top-card,
+    .top-card:hover {
+        transition: none;
+        transform: none;
+    }
+}
+
+
+/* Top rated card without a photo: line drawing of the type of place */
+.top-card-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.top-card-art .category-art {
+    width: 60%;
+    max-width: 190px;
+    height: auto;
+    color: #153D35;
+    opacity: 0.35;
 }

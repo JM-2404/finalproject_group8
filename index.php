@@ -1,31 +1,109 @@
-
 <?php
 $pageTitle = "AccessAble | Find Spaces That Welcome Everyone";
 
+// Live numbers and the top-rated places come from the database.
+// If the database cannot be reached, the home page still shows without them.
+require_once __DIR__ . '/includes/explore-functions.php';
+require_once __DIR__ . '/includes/category-art.php';
+try {
+    $allVenues = getExploreVenues();
+} catch (Throwable $e) {
+    $allVenues = [];
+}
+
+$stats = ['venues' => 0, 'reviews' => 0, 'campuses' => 0];
+$candidates = [];
+foreach ($allVenues as $v) {
+    $isUniversity = $v['group'] === 'universities' && $v['parentId'] === null;
+    if ($isUniversity) {
+        $stats['campuses']++;
+        continue;
+    }
+    $stats['venues']++;
+    $stats['reviews'] += (int) $v['reviewCount'];
+    $candidates[] = $v;
+}
+
+// Top rated for accessibility: highest score first, then rating,
+// and at most one place from each group so the row stays varied.
+usort($candidates, function ($a, $b) {
+    return [(int) $b['score'], (float) $b['rating']] <=> [(int) $a['score'], (float) $a['rating']];
+});
+$topRated = [];
+$usedGroups = [];
+foreach ($candidates as $v) {
+    if (isset($usedGroups[$v['group']])) {
+        continue;
+    }
+    $usedGroups[$v['group']] = true;
+    $topRated[] = $v;
+    if (count($topRated) === 4) {
+        break;
+    }
+}
+
+// Small score ring, the same style as on the venue page.
+function homeScoreRing(int $score): string
+{
+    $score  = max(0, min(100, $score));
+    $band   = $score >= 70 ? 'high' : ($score >= 50 ? 'mid' : 'low');
+    $length = 2 * M_PI * 52;
+    $offset = $length * (1 - $score / 100);
+    return '<div class="home-score score-' . $band . '">'
+         . '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">'
+         . '<circle class="ring-track" cx="60" cy="60" r="52"></circle>'
+         . '<circle class="ring-value" cx="60" cy="60" r="52" stroke-dasharray="' . round($length, 1)
+         . '" stroke-dashoffset="' . round($offset, 1) . '"></circle>'
+         . '<text x="60" y="72" class="ring-number">' . $score . '</text></svg>'
+         . '<span class="sr-only">Accessibility score ' . $score . ' out of 100</span></div>';
+}
+
+// Homepage category cards. Each "group" matches a group on explore.php.
 $featuredVenues = [
     [
-        "name" => "Ashesi University Campus",
-        "location" => "Berekuso, Eastern Region",
-        "category" => "Education",
-        "description" => "Explore campus facilities, learning spaces, student residences and common areas.",
+        "name" => "Universities",
+        "location" => "Ashesi and Academic City",
+        "alt" => "Aerial view of a university campus with buildings and green spaces",
+        "description" => "Choose a university, then explore its buildings, facilities and accessibility information.",
         "image" => "https://res.cloudinary.com/bizzaboprod/image/upload/q_auto%2Cf_auto%2Cc_scale%2Cc_crop%2Cg_custom/v1680132964/yaehuu00wwhbvpdec7oc",
-        "tag" => "Campus"
+        "tag" => "Universities",
+        "group" => "universities"
     ],
     [
-        "name" => "Rose Garden Restaurant",
-        "location" => "Accra, Ghana",
-        "category" => "Restaurant",
-        "description" => "Explore a community dining space and discover its accessibility facilities.",
+        "name" => "Restaurants",
+        "location" => "Across Ghana",
+        "alt" => "Inside a restaurant dining area with tables, plants and hanging lamps",
+        "description" => "Browse eateries across Ghana and check their accessibility before you visit.",
         "image" => "https://images.squarespace-cdn.com/content/v1/65cfd1369377d32bcd0051fa/5cd4f62f-c406-46d5-b2e6-e90bbcedd39c/Rose%2BGarden-%2BSheeda%2BTravel%2BTribe.jpg?format=1000w",
-        "tag" => "Dining"
+        "tag" => "Restaurants",
+        "group" => "restaurants"
     ],
     [
-        "name" => "Kwame Nkrumah Memorial Park",
-        "location" => "Accra, Greater Accra",
-        "category" => "Recreation and Heritage",
-        "description" => "Discover a historic public attraction, its gardens, museum and visitor facilities.",
+        "name" => "Tourist Sites",
+        "location" => "Across Ghana",
+        "alt" => "Memorial park with a tall monument, statues and a reflecting pool",
+        "description" => "Discover heritage sites, museums and attractions around the country.",
         "image" => "https://a.storyblok.com/f/69559/1920x1282/b25afa33da/accra-1947674_1920.jpg",
-        "tag" => "Heritage"
+        "tag" => "Tourist Sites",
+        "group" => "tourist-sites"
+    ],
+    [
+        "name" => "Airports",
+        "location" => "Across Ghana",
+        "alt" => "Airport terminal building",
+        "description" => "Check step-free access, toilets and other facilities at airports across Ghana.",
+        "image" => "assets/venues/kotoka-international-airport.webp",
+        "tag" => "Airports",
+        "group" => "airports"
+    ],
+    [
+        "name" => "Recreation",
+        "location" => "Across Ghana",
+        "alt" => "People enjoying a recreation centre",
+        "description" => "Find sports, leisure and activity centres and see how accessible they are.",
+        "image" => "https://ghanaremembers.com/storage/public/drc.webp",
+        "tag" => "Recreation",
+        "group" => "recreation"
     ]
 ];
 
@@ -33,31 +111,37 @@ $accessibilityFeatures = [
     [
         "icon" => "♿",
         "title" => "Wheelchair Access",
+        "link" => "explore.php?needs=wheelchairEntrance",
         "description" => "Find information about wheelchair-friendly entrances and spaces."
     ],
     [
         "icon" => "↗",
         "title" => "Ramps",
+        "link" => "explore.php?needs=ramps",
         "description" => "Explore venues with ramp access and step-free routes."
     ],
     [
         "icon" => "↕",
         "title" => "Elevators",
+        "link" => "explore.php?needs=elevator",
         "description" => "Discover information about elevator availability."
     ],
     [
         "icon" => "🚻",
         "title" => "Accessible Toilets",
+        "link" => "explore.php?needs=accessibleToilet",
         "description" => "Check whether accessible restroom facilities are provided."
     ],
     [
         "icon" => "🅿",
         "title" => "Accessible Parking",
+        "link" => "explore.php?needs=parking",
         "description" => "Find information about designated accessible parking."
     ],
     [
         "icon" => "◎",
         "title" => "Guidance and Signage",
+        "link" => "accessibility-guide.php",
         "description" => "Explore tactile guidance and Braille signage information."
     ]
 ];
@@ -108,9 +192,12 @@ include 'includes/navigation.php';
 
             <div class="hero-visual">
                 <div class="hero-image-wrapper">
+                    <!-- Photo: Amanor kwaku, CC BY-SA 4.0, via Wikimedia Commons.
+                         If it cannot load, a local photo of Kwame Nkrumah Memorial Park is used. -->
                     <img
-                        src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1000&q=85"
-                        alt="Modern public building with an inviting architectural entrance"
+                        src="https://upload.wikimedia.org/wikipedia/commons/b/b6/A_drone_footage_of_Accra_central%2C_Ghana.jpg"
+                        alt="Aerial view of central Accra, Ghana, with streets and public buildings"
+                        onerror="this.onerror=null;this.src='assets/venues/kwame-nkrumah-memorial-park.avif';"
                     >
 
                     <div class="floating-card floating-card-top">
@@ -131,6 +218,11 @@ include 'includes/navigation.php';
                 </div>
 
                 <div class="hero-decoration"></div>
+                <p class="hero-credit">
+                    Photo: Amanor kwaku,
+                    <a href="https://commons.wikimedia.org/wiki/File:A_drone_footage_of_Accra_central,_Ghana.jpg">CC BY-SA 4.0</a>,
+                    via Wikimedia Commons
+                </p>
             </div>
 
         </div>
@@ -187,7 +279,20 @@ include 'includes/navigation.php';
     </section>
 
 
-    <!-- FEATURED VENUES -->
+    <!-- LIVE STATS -->
+    <?php if ($stats['venues'] > 0): ?>
+    <section class="stats-strip" aria-label="AccessAble in numbers">
+        <div class="container stats-grid">
+            <p><strong><?php echo number_format($stats['venues']); ?></strong> <span>places with accessibility details</span></p>
+            <p><strong><?php echo number_format($stats['reviews']); ?></strong> <span>visitor reviews</span></p>
+            <p><strong><?php echo number_format($stats['campuses']); ?></strong> <span>university campuses mapped</span></p>
+            <p><strong>8</strong> <span>features checked at every place</span></p>
+        </div>
+    </section>
+    <?php endif; ?>
+
+
+    <!-- FEATURED VENUES (category cards) -->
     <section class="featured-section section-padding">
         <div class="container">
 
@@ -215,7 +320,7 @@ include 'includes/navigation.php';
                         <div class="venue-image">
                             <img
                                 src="<?php echo htmlspecialchars($venue['image']); ?>"
-                                alt="<?php echo htmlspecialchars($venue['category']); ?> venue example"
+                                alt="<?php echo htmlspecialchars($venue['alt']); ?>"
                                 loading="lazy"
                             >
 
@@ -240,10 +345,11 @@ include 'includes/navigation.php';
 
                             <div class="venue-card-bottom">
                                 <span class="demo-label">
-                                    Example listing
+                                    Browse category
                                 </span>
 
-                                <a href="explore.php" class="card-link">
+                                <!-- Opens that category on the Explore page -->
+                                <a href="explore.php?group=<?php echo urlencode($venue['group']); ?>" class="card-link">
                                     Explore <span>→</span>
                                 </a>
                             </div>
@@ -256,13 +362,58 @@ include 'includes/navigation.php';
 
             </div>
 
-            <p class="sample-disclaimer">
-                These are demonstration listings, not verified venue records.
-                Accessibility information will be provided through the project database.
-            </p>
+        </div>
+    </section>
+
+
+    <!-- TOP RATED FOR ACCESSIBILITY -->
+    <?php if ($topRated): ?>
+    <section class="top-rated-section section-padding" aria-labelledby="top-rated-heading">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">TOP RATED</span>
+                    <h2 id="top-rated-heading">Top rated for accessibility.</h2>
+                    <p>The highest-scoring place in each category right now.</p>
+                </div>
+                <a href="explore.php" class="text-link">See all venues &rarr;</a>
+            </div>
+
+            <div class="top-rated-grid">
+                <?php foreach ($topRated as $v): ?>
+                    <article class="top-card">
+                        <div class="top-card-media">
+                            <?php if ($v['image'] !== ''): ?>
+                                <img src="<?php echo htmlspecialchars($v['image']); ?>" alt="" loading="lazy">
+                            <?php else: ?>
+                                <!-- No photo: a line drawing of this type of place -->
+                                <div class="top-card-art"><?php echo categoryArt(venueArtKey($v)); ?></div>
+                            <?php endif; ?>
+                            <?php echo homeScoreRing((int) $v['score']); ?>
+                        </div>
+                        <div class="top-card-body">
+                            <span class="venue-location">&#8982; <?php echo htmlspecialchars($v['location']); ?></span>
+                            <h3>
+                                <a href="venue-details.php?id=<?php echo (int) $v['id']; ?>">
+                                    <?php echo htmlspecialchars($v['name']); ?>
+                                </a>
+                            </h3>
+                            <p class="top-card-meta">
+                                <?php echo htmlspecialchars($v['category']); ?>
+                                <?php if ($v['rating'] !== null): ?>
+                                    &middot; <span aria-hidden="true">&#9733;</span>
+                                    <?php echo number_format((float) $v['rating'], 1); ?> / 5
+                                <?php endif; ?>
+                            </p>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
 
         </div>
     </section>
+    <?php endif; ?>
 
 
     <!-- ACCESSIBILITY FEATURES -->
@@ -282,9 +433,10 @@ include 'includes/navigation.php';
 
                 <?php foreach ($accessibilityFeatures as $feature): ?>
 
-                    <article class="feature-card">
+                    <!-- Each card opens Explore with that filter already ticked -->
+                    <a class="feature-card" href="<?php echo htmlspecialchars($feature['link']); ?>">
 
-                        <div class="feature-icon">
+                        <div class="feature-icon" aria-hidden="true">
                             <?php echo $feature['icon']; ?>
                         </div>
 
@@ -296,7 +448,12 @@ include 'includes/navigation.php';
                             <?php echo htmlspecialchars($feature['description']); ?>
                         </p>
 
-                    </article>
+                        <span class="feature-link">
+                            <?php echo $feature['link'] === 'accessibility-guide.php' ? 'Read the guide' : 'Find places with this'; ?>
+                            <span aria-hidden="true">&rarr;</span>
+                        </span>
+
+                    </a>
 
                 <?php endforeach; ?>
 
@@ -365,19 +522,20 @@ include 'includes/navigation.php';
                 <span class="section-label">OUR PURPOSE</span>
 
                 <h2>
-                    A more accessible world begins with better information.
+                    Built for people with disabilities.
                 </h2>
 
                 <p>
-                    AccessAble believes that people should be able to
-                    understand the accessibility of a space before
-                    they decide to visit it.
+                    Wheelchair users, people with limited mobility, and blind and
+                    partially sighted visitors too often find out a place is not
+                    accessible only when they arrive. AccessAble lets you check a
+                    place against your own needs before you leave home.
                 </p>
 
                 <p>
-                    By bringing accessibility information together,
-                    we hope to encourage inclusion, awareness and
-                    more informed decisions.
+                    We say clearly what each venue offers and what is not yet
+                    verified, and by showing where access is missing we help
+                    people ask venues to do better, so more places welcome everyone.
                 </p>
 
                 <a href="about.php" class="btn btn-light">
