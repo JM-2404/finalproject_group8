@@ -1,7 +1,6 @@
 <?php
 /**
  * AccessAble — Database connection (PDO)
- * Owner: Member 4
  *
  * Credentials are NOT stored in this file. They are read, in order, from:
  *   1. config/env.php            (local file, ignored by Git — copy env.example.php)

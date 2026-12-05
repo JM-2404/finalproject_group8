@@ -1,7 +1,6 @@
 <?php
 /**
- * AccessAble — Login guard for protected pages
- * Owner: Member 4
+ * AccessAble — Login guard for protected page
  *
  * Put this at the very top of any page that needs a logged-in user
  * (dashboard.php, favourites.php, submit-review.php, ...):

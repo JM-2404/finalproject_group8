@@ -21,6 +21,7 @@ $pageStyles = $pageStyles ?? [];
           rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/drawer.css">
 
     <?php foreach ($pageStyles as $stylesheet): ?>
         <link rel="stylesheet"

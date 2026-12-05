@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Create an account
- * Owner: Member 4
+ 
  * Form posts to actions/register-process.php
  */
 require_once __DIR__ . '/includes/functions.php';

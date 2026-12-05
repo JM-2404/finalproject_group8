@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Shared core functions
- * Owner: Member 4 (declared once here, reused by every page)
+ 
  *
  * Include at the top of every page BEFORE includes/header.php:
  *   require_once __DIR__ . '/includes/functions.php';        // pages in the root

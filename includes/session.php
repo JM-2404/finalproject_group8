@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Session start + login checks (no database needed)
- * Owner: Member 4
+ 
  *
  * Loaded automatically by includes/functions.php. navigation.php also loads it,
  * so pages that don't use the database (e.g. index.php) still know who is logged in.

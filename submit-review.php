@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Write or edit a review
- * Owner: Member 4
+ 
  * Link here from venue-details.php:  submit-review.php?venue_id=<id>
  * Form posts to actions/review-process.php
  */

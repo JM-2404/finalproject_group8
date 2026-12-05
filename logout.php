@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Log out
- * Owner: Member 4
+ 
  * Clears the session and its cookie, then returns to the homepage.
  */
 require_once __DIR__ . '/includes/functions.php';

@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Registration handler
- * Owner: Member 4
+ 
  * Receives POST from register.php, validates on the server, hashes the
  * password with password_hash() and logs the new user in.
  */
