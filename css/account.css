@@ -1,0 +1,75 @@
+/* =====================================
+   ACCOUNT PAGES: Saved places, My reports
+   ===================================== */
+.account-page .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.account-empty {
+    max-width: 640px;
+    padding: 22px;
+    border: 1px dashed #C9D6CC;
+    border-radius: 14px;
+    background: #FFFFFF;
+}
+
+.saved-grid {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+.saved-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid #E3EAE4;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(21, 61, 53, 0.05);
+}
+.saved-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.saved-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.saved-body h2 { margin: 0; font-size: 1.15rem; }
+.saved-body h2 a { color: #153D35; text-decoration: none; }
+.saved-body h2 a:hover { text-decoration: underline; }
+.saved-body p { margin: 0; }
+.saved-body form { margin-top: auto; }
+
+.saved-score { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: #35443D; }
+.mini-score {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 4px solid #1F7A45;
+    font-weight: 800;
+    color: #153D35;
+}
+.mini-score.score-mid { border-color: #B7791F; }
+.mini-score.score-low { border-color: #B3261E; }
+.saved-body .match-badge { align-self: flex-start; }
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #7A1F16;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.report-card h2 a { color: #153D35; }
+.report-resolved  { border-left-color: #1F7A45; }
+.report-dismissed { border-left-color: #68766F; }
+.report-open      { border-left-color: #B7791F; }
+
+.account-page :focus-visible { outline: 3px solid #F4B942; outline-offset: 3px; }
