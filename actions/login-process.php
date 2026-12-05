@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Login handler
- * Owner: Member 4
+ 
  * Verifies credentials with password_verify(), starts a fresh session and
  * slows down repeated failed attempts.
  */

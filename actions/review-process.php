@@ -1,7 +1,7 @@
 <?php
 /**
  * AccessAble — Review submission handler
- * Owner: Member 4
+ 
  *
  * POST actions:
  *   action=save    create the user's review, or update it if they already reviewed this venue

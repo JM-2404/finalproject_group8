@@ -1,7 +1,6 @@
 <?php
 /**
- * AccessAble — Log in
- * Owner: Member 4
+ * Login page for AccessAble.
  * Form posts to actions/login-process.php
  */
 require_once __DIR__ . '/includes/functions.php';
