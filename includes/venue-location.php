@@ -13,6 +13,7 @@
  */
 function venueLocation(array $venue, array $allVenues): array
 {
+    // Find the parent venue (e.g. the campus a building belongs to) in the list.
     $parent = null;
     if ($venue['parent_id'] !== null) {
         foreach ($allVenues as $row) {
@@ -32,6 +33,8 @@ function venueLocation(array $venue, array $allVenues): array
         $usesParent = true;
     }
 
+    // We have coordinates: build links for Google Maps directions and the OpenStreetMap map.
+    // bbox = the small rectangle of map shown around the venue.
     if ($lat !== null) {
         $bbox = implode(',', [$lng - 0.006, $lat - 0.004, $lng + 0.006, $lat + 0.004]);
         return [
@@ -46,6 +49,7 @@ function venueLocation(array $venue, array $allVenues): array
         ];
     }
 
+    // No coordinates: fall back to a Google Maps search by name and address.
     $query = $venue['name'] . ', ' . ($venue['address'] ?? '') . ', ' . $venue['city'];
     return [
         'lat'           => null,

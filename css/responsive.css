@@ -1,6 +1,9 @@
 
 /* =========================================
    ACCESSABLE - RESPONSIVE STYLES
+   @media rules change the layout on smaller screens (tablets, phones).
+   Note: no page currently links this file; each page's own CSS has its
+   own @media rules instead.
 ========================================= */
 
 /* TABLETS AND SMALL LAPTOPS */

@@ -1,16 +1,28 @@
 <?php
+/**
+ * HOME PAGE (index.php) — the first page visitors see.
+ *
+ * Sections, top to bottom: hero, search box (sends you to explore.php),
+ * live numbers from the database, 5 category cards, top-rated places,
+ * accessibility feature cards, "how it works", mission, call to action.
+ *
+ * The PHP at the top prepares the data; the HTML below prints it.
+ */
 $pageTitle = "AccessAble | Find Spaces That Welcome Everyone";
 
 // Live numbers and the top-rated places come from the database.
 // If the database cannot be reached, the home page still shows without them.
 require_once __DIR__ . '/includes/explore-functions.php';
 require_once __DIR__ . '/includes/category-art.php';
+// DATABASE: get every venue. try/catch = if the database fails, carry on with an empty list.
 try {
     $allVenues = getExploreVenues();
 } catch (Throwable $e) {
     $allVenues = [];
 }
 
+// Count venues, reviews and campuses for the "in numbers" strip.
+// A university with no parent is a whole campus, so it is counted separately.
 $stats = ['venues' => 0, 'reviews' => 0, 'campuses' => 0];
 $candidates = [];
 foreach ($allVenues as $v) {
@@ -26,6 +38,7 @@ foreach ($allVenues as $v) {
 
 // Top rated for accessibility: highest score first, then rating,
 // and at most one place from each group so the row stays varied.
+// usort sorts with our own rule; <=> (spaceship) compares score first, then rating.
 usort($candidates, function ($a, $b) {
     return [(int) $b['score'], (float) $b['rating']] <=> [(int) $a['score'], (float) $a['rating']];
 });
@@ -47,6 +60,8 @@ function homeScoreRing(int $score): string
 {
     $score  = max(0, min(100, $score));
     $band   = $score >= 70 ? 'high' : ($score >= 50 ? 'mid' : 'low');
+    // The ring is an SVG circle. Circumference = 2πr; the dash offset hides the
+    // part of the circle that the score does not fill.
     $length = 2 * M_PI * 52;
     $offset = $length * (1 - $score / 100);
     return '<div class="home-score score-' . $band . '">'
@@ -107,6 +122,7 @@ $featuredVenues = [
     ]
 ];
 
+// "What matters" cards. Each link opens Explore with that need already ticked (?needs=...).
 $accessibilityFeatures = [
     [
         "icon" => "♿",
@@ -240,6 +256,7 @@ include 'includes/navigation.php';
                     <p>Search for a venue and discover its accessibility information.</p>
                 </div>
 
+                <!-- GET form: the search words go into the URL, e.g. explore.php?search=ashesi -->
                 <form action="explore.php" method="GET" class="venue-search">
 
                     <div class="search-field">
@@ -313,6 +330,7 @@ include 'includes/navigation.php';
 
             <div class="venue-grid">
 
+                <?php // Loop: print one card for each item in the $featuredVenues array (top of file). ?>
                 <?php foreach ($featuredVenues as $venue): ?>
 
                     <article class="venue-card">

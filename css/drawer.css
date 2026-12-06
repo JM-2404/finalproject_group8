@@ -1,5 +1,7 @@
 /* =====================================
    SLIDE-OUT MAIN MENU (logged-in users)
+   Used on every page when logged in (linked in includes/header.php).
+   The open/close behaviour is in js/drawer.js; it adds/removes the "open" class.
    ===================================== */
 .nav-left { display: flex; align-items: center; gap: 14px; }
 

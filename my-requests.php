@@ -1,6 +1,6 @@
 <?php
 /**
- * 
+ * MY REQUESTS (account page, login required)
  * Lists every request the logged-in user has sent to venues.
  */
 // Sends visitors who are not logged in to login.php, then back here.
@@ -55,6 +55,7 @@ include 'includes/navigation.php';
     <div class="request-list">
         <?php foreach ($requests as $r): ?>
             <?php
+                // Feature keys are saved as "key1,key2" text: split them and show their names.
                 $names = [];
                 foreach (explode(',', $r['requested_features']) as $key) {
                     $names[] = $featureNames[$key] ?? $key;

@@ -1,5 +1,14 @@
 
 <?php
+/**
+ * AccessAble — Shared page header (top of every page)
+ *
+ * Prints the <head> section: page title, fonts and stylesheets.
+ * Before including it, a page can set:
+ *   $pageTitle  - text shown in the browser tab
+ *   $pageStyles - extra CSS files just for that page (e.g. ['css/home.css'])
+ */
+// '??' means: use the page's value if it was set, otherwise this default.
 $pageTitle = $pageTitle ?? 'AccessAble | Every Space Welcomes Everyone';
 $pageStyles = $pageStyles ?? [];
 ?>
@@ -12,6 +21,7 @@ $pageStyles = $pageStyles ?? [];
     <meta name="description"
           content="Discover accessible venues and make informed decisions before visiting.">
 
+    <?php // htmlspecialchars() escapes the text so it can't inject HTML (XSS protection). ?>
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,6 +30,7 @@ $pageStyles = $pageStyles ?? [];
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
+    <?php // Global styles used on every page, then any page-specific styles below. ?>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/drawer.css">
 
@@ -30,4 +41,5 @@ $pageStyles = $pageStyles ?? [];
 
 </head>
 <body>
+<?php // Accessibility: keyboard / screen-reader users can jump straight to the main content. ?>
 <a href="#main-content" class="skip-link">Skip to content</a>

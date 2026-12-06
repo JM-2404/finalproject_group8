@@ -1,4 +1,11 @@
-<?php require_once __DIR__ . '/contact-info.php'; ?>
+<?php
+/**
+ * AccessAble — Shared page footer (bottom of every page)
+ *
+ * Shows the logo, quick links and contact details, then loads js/main.js.
+ * Contact details come from includes/contact-info.php so they are set in one place.
+ */
+require_once __DIR__ . '/contact-info.php'; ?>
 
 <footer class="site-footer">
     <div class="container footer-grid">
@@ -34,6 +41,7 @@
             <a href="login.php">Log In</a>
         </div>
 
+        <?php // Contact column: the values are constants defined in contact-info.php ?>
         <div class="footer-column">
             <h3>Get in touch</h3>
             <a href="mailto:<?= htmlspecialchars(CONTACT_EMAIL) ?>">
@@ -55,6 +63,7 @@
     </div>
 </footer>
 
+<?php // Site-wide JavaScript (loaded last so the page HTML exists first). ?>
 <script src="js/main.js"></script>
 </body>
 </html>

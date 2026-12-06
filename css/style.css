@@ -1,8 +1,12 @@
 
 /* =========================================
    ACCESSABLE - GLOBAL STYLES
+   Loaded on EVERY page by includes/header.php: colours, fonts, reset,
+   buttons, the top navigation bar and the footer.
 ========================================= */
 
+/* CSS VARIABLES (custom properties): the team colour palette, fonts and sizes.
+   Use them anywhere with var(--primary) so colours stay consistent. */
 :root {
     --primary: #153D35;
     --primary-light: #24594D;
@@ -92,11 +96,13 @@ p {
 
 /* ACCESSIBILITY */
 
+/* A clear gold outline shows which element has keyboard focus. */
 :focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 4px;
 }
 
+/* "Skip to content" link: hidden off-screen until a keyboard user tabs to it. */
 .skip-link {
     position: absolute;
     top: -100px;

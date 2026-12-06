@@ -1,6 +1,7 @@
 <?php
 /**
  * Copy this file to config/env.php and fill in your own values.
+ * It holds the database login details that config/database.php reads.
  * config/env.php is listed in .gitignore and must NEVER be committed.
  */
 return [

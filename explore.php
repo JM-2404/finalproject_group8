@@ -1,4 +1,17 @@
 <?php
+/**
+ * EXPLORE PAGE (explore.php) — browse, search and filter venues.
+ *
+ * One file, three "screens" chosen from the URL:
+ *   explore.php                              -> SCREEN 1: the 5 category cards
+ *   explore.php?group=universities           -> SCREEN 2: the university cards
+ *   explore.php?group=restaurants (or a uni) -> SCREEN 3: the venue list
+ * Searches from the home page arrive as explore.php?search=...&location=...
+ *
+ * PHP decides which screen to show and which venues to send. In SCREEN 3 the
+ * venues are passed to JavaScript (js/search.js + js/filters.js), which draws
+ * the cards and does the live search, filters and sorting in the browser.
+ */
 // Load our Explore data functions (this also loads the database connection).
 require_once __DIR__ . '/includes/explore-functions.php';
 require_once __DIR__ . '/includes/category-art.php';   // line drawings on the category cards
@@ -23,6 +36,7 @@ if (!isset($groups[$group])) {
 }
 $parentId = isset($_GET['parent']) ? (int) $_GET['parent'] : 0;
 
+// DATABASE: every venue with its features (includes/explore-functions.php).
 $allVenues = getExploreVenues();
 
 // The universities themselves = university-group venues with no parent.
@@ -63,12 +77,14 @@ foreach ($allVenues as $v) {
 //   one match       -> go straight to that venue
 //   several matches -> list them (with filters and sorting)
 //   no match        -> friendly message above the category cards
+// Read the search words from the URL, trimmed and limited to 100 characters.
 $searchText  = mb_substr(trim((string) ($_GET['search'] ?? '')), 0, 100);
 $searchPlace = mb_substr(trim((string) ($_GET['location'] ?? '')), 0, 100);
 $isSearch    = $group === '' && ($searchText !== '' || $searchPlace !== '');
 $searchMatches = [];
 
 if ($isSearch) {
+    // $has() = case-insensitive "does this text contain that word?" (empty word always matches).
     $has = function (string $haystack, string $needle): bool {
         return $needle === '' || mb_stripos($haystack, $needle) !== false;
     };
@@ -103,6 +119,7 @@ if ($isSearch) {
         }
     }
 
+    // Exactly one result: jump straight to that venue's page.
     if (count($searchMatches) === 1) {
         header('Location: venue-details.php?id=' . (int) $searchMatches[0]['id']);
         exit;
@@ -180,6 +197,7 @@ $needLabels = [
     'wheelchairEntrance' => 'Wheelchair entrance', 'ramps' => 'Ramps', 'elevator' => 'Elevator',
     'accessibleToilet' => 'Accessible toilet', 'parking' => 'Accessible parking', 'wideDoors' => 'Wide doors',
 ];
+// Keep only known need keys (array_intersect), so the URL can't inject anything.
 $linkNeeds = array_values(array_intersect(
     array_map('trim', explode(',', (string) ($_GET['needs'] ?? ''))),
     array_keys($needLabels)
@@ -284,6 +302,7 @@ $linkNeeds = array_values(array_intersect(
     <p><?= htmlspecialchars($blurb) ?></p>
         <p class="demo-note">Accessibility details shown here are demonstration data for this prototype and have not been verified by the venues.</p>
 
+    <!-- Live search box + sort + outcome dropdowns. js/search.js listens to these. -->
     <section class="search-bar">
         <label for="search-input">Search venues</label>
         <input type="text" id="search-input" placeholder="Search by name, location or category">
@@ -320,6 +339,7 @@ $linkNeeds = array_values(array_intersect(
 
         <section class="results">
             <p id="result-count" aria-live="polite"></p>
+            <!-- Empty on purpose: js/search.js fills it with venue cards -->
             <div id="venue-list"></div>
         </section>
     </div>

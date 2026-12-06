@@ -1,11 +1,12 @@
 <?php
 /**
- * MY REPORTS
+ * MY REPORTS (account page, login required)
  * "Something wrong on this page?" reports the logged-in user sent, and what happened to them.
  */
 // Sends visitors who are not logged in to login.php, then back here.
 require_once __DIR__ . '/includes/auth-check.php';
 
+// DATABASE: this user's reports joined with the venue name, newest first.
 $stmt = getDB()->prepare(
     'SELECT rp.id, rp.reason, rp.details, rp.status, rp.created_at, rp.resolved_at,
             v.id AS venue_id, v.name AS venue_name
@@ -17,6 +18,7 @@ $stmt = getDB()->prepare(
 $stmt->execute(['uid' => currentUserId()]);
 $reports = $stmt->fetchAll();
 
+// Turn the short codes stored in the database into readable sentences.
 $reasonLabels = [
     'incorrect_feature'    => 'An accessibility feature is wrong',
     'wrong_details'        => 'The address, hours or other details are wrong',
@@ -53,6 +55,7 @@ include 'includes/navigation.php';
         </div>
     <?php endif; ?>
 
+    <?php // One card per report: venue, date sent, reason, details and status. ?>
     <div class="request-list">
         <?php foreach ($reports as $r): ?>
             <?php [$symbol, $word] = $statusInfo[$r['status']] ?? ['?', $r['status']]; ?>

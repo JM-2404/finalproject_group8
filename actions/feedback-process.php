@@ -1,6 +1,6 @@
 <?php
 /**
- * SAVE A FEEDBACK REQUEST (Member 2)
+ * SAVE A FEEDBACK REQUEST (Member 2) — "Request accessibility info" feature, step 2 of 2
  * Receives the form from send-request.php, checks it, saves it in the
  * feedback_requests table, then shows the user their requests.
  * The request is RECORDED in AccessAble. It is not emailed (prototype).
@@ -33,6 +33,7 @@ if (!$venue) {
 
 // Only accept feature keys that really exist in the features table.
 $validKeys = $db->query('SELECT feature_key FROM features')->fetchAll(PDO::FETCH_COLUMN);
+// array_intersect keeps only the ticked values that are also in $validKeys.
 $chosen    = array_values(array_intersect($validKeys, (array) ($_POST['features'] ?? [])));
 
 $message = trim((string) ($_POST['message'] ?? ''));
@@ -57,7 +58,8 @@ if ($errors) {
     redirect($backTo);
 }
 
-// Save the request.
+// DATABASE: save the request. :named placeholders = prepared statement.
+// The chosen features are stored as one comma-separated text, e.g. "ramp,elevator".
 $insert = $db->prepare(
     'INSERT INTO feedback_requests (user_id, venue_id, requested_features, message, recipient_email)
      VALUES (:user_id, :venue_id, :features, :message, :email)'

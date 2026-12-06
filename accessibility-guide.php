@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/includes/functions.php';
 
+// DATABASE: every feature with its name, description and weight (points).
 $features = getFeatures();
 
 // Who each feature helps most (by feature_key). Unknown keys simply show no line.
@@ -20,6 +21,7 @@ $helps = [
     'brailleSignage'     => 'Blind and partially sighted visitors who read braille',
 ];
 
+// Score bands shown in the "How the score works" table: [range, label, meaning].
 $bands = [
     ['85–100', 'Excellent', 'Almost every feature is confirmed.'],
     ['70–84',  'Good',      'Most features are confirmed. Check the ones that matter to you.'],

@@ -1,24 +1,32 @@
 <?php
 /**
- * AccessAble — Create an account
- 
+ * AccessAble — Create an account (SIGN-UP FEATURE, step 1 of 2)
+ *
+ * Shows the registration form: name, email, password, optional accessibility
+ * needs and the honest-reviews checkbox.
  * Form posts to actions/register-process.php
  */
 require_once __DIR__ . '/includes/functions.php';
 
+// Already logged in? Skip the form.
 if (isLoggedIn()) {
     redirect(landingPage(isAdmin()));
 }
 
 $redirectTo = safeRedirectTarget($_GET['redirect'] ?? '', '');
 $errors     = getFormErrors();
-$features   = getFeatures();
+$features   = getFeatures();   // DATABASE: list of accessibility features for the checkboxes
+// Needs they ticked before a failed submit, so the boxes stay ticked.
 $oldNeeds   = $_SESSION['old_input']['needs'] ?? [];
 if (!is_array($oldNeeds)) {
     $oldNeeds = [];
 }
 
-/** Print aria attributes and error message for a field. */
+/**
+ * Print aria attributes and error message for a field.
+ * Returns [extra attributes for the <input>, error paragraph HTML].
+ * aria-invalid tells screen readers the field has a problem.
+ */
 function fieldError(array $errors, string $field): array
 {
     if (!isset($errors[$field])) {
@@ -50,6 +58,7 @@ include __DIR__ . '/includes/navigation.php';
             <div class="flash flash-error" role="alert"><?= e($errors['general']) ?></div>
         <?php endif; ?>
 
+        <?php // REGISTRATION FORM. 'novalidate' lets our own PHP validation messages show. ?>
         <form action="actions/register-process.php" method="post" class="auth-form" id="register-form" novalidate>
             <?= csrfField() ?>
             <input type="hidden" name="redirect" value="<?= e($redirectTo) ?>">
@@ -81,6 +90,7 @@ include __DIR__ . '/includes/navigation.php';
                         <button type="button" class="toggle-password" aria-controls="password" aria-pressed="false">Show</button>
                     </div>
                     <p class="field-hint" id="password-hint">At least 8 characters, with a letter and a number.</p>
+                    <?php // Password strength bar, filled in live by js/reviews.js. ?>
                     <div class="password-strength" aria-live="polite">
                         <span class="strength-bar"><span class="strength-fill"></span></span>
                         <span class="strength-text"></span>
@@ -97,6 +107,7 @@ include __DIR__ . '/includes/navigation.php';
                 </div>
             </div>
 
+            <?php // Accessibility needs: one checkbox per row in the `features` table. ?>
             <fieldset class="needs-fieldset">
                 <legend>Your accessibility needs <span class="optional">(optional)</span></legend>
                 <p class="field-hint">We'll highlight whether each venue meets these. You can change them later on your dashboard.</p>
@@ -132,5 +143,6 @@ include __DIR__ . '/includes/navigation.php';
 
 <script src="js/reviews.js" defer></script>
 <?php
+// Forget the remembered form values now that they have been shown.
 clearOldInput();
 include __DIR__ . '/includes/footer.php';

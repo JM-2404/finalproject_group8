@@ -1,7 +1,9 @@
 <?php
 /**
- * AccessAble — Review submission handler
- 
+ * AccessAble — Review submission handler (REVIEWS FEATURE, step 2 of 2)
+ *
+ * Receives the form from submit-review.php (and the delete button), validates it
+ * and saves it to the `reviews` table.
  *
  * POST actions:
  *   action=save    create the user's review, or update it if they already reviewed this venue
@@ -11,16 +13,19 @@
  */
 require_once __DIR__ . '/../includes/functions.php';
 
+// Must be logged in to review.
 if (!isLoggedIn()) {
     setFlash('info', 'Please log in to write a review.');
     redirect('login.php');
 }
 
+// Which venue? Must be a whole number of 1 or more, otherwise false.
 $venueId = filter_var($_POST['venue_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $formUrl = 'submit-review.php?venue_id=' . (int) $venueId;
 
 requirePostWithCsrf($venueId ? $formUrl : 'explore.php');
 
+// DATABASE: make sure the venue really exists.
 $venue = $venueId ? getVenueById($venueId) : null;
 if (!$venue) {
     setFlash('error', 'That venue could not be found.');
@@ -31,11 +36,12 @@ $userId     = currentUserId();
 $action     = $_POST['action'] ?? 'save';
 // Back to the venue page; until Member 3's venue-details.php exists, back to the review form.
 $detailsUrl = pageExists('venue-details.php') ? venueUrl((int) $venue['id'], 'reviews') : $formUrl;
-$existing   = getUserReview($userId, (int) $venue['id']);
+$existing   = getUserReview($userId, (int) $venue['id']); // their earlier review of this venue, if any
 
 // ---- Delete --------------------------------------------------------------------------
 if ($action === 'delete') {
     if ($existing) {
+        // DATABASE: delete. "AND user_id = ?" means users can only delete their OWN review.
         getDB()->prepare('DELETE FROM reviews WHERE id = ? AND user_id = ?')->execute([$existing['id'], $userId]);
         setFlash('success', 'Your review has been deleted.');
     } else {
@@ -45,6 +51,7 @@ if ($action === 'delete') {
 }
 
 // ---- Validate --------------------------------------------------------------------------
+// Read the form. Ratings must be whole numbers from 1 to 5.
 $rating     = filter_var($_POST['rating'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
 $accRating  = filter_var($_POST['accessibility_rating'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
 $title      = trim(preg_replace('/\s+/', ' ', (string) ($_POST['title'] ?? '')));
@@ -75,6 +82,8 @@ if ($comment === '') {
     $errors['comment'] = 'Reviews can be up to 2,000 characters.';
 }
 
+// Visit date is optional, but if given it must be a real date, not in the future,
+// and within the last 10 years.
 $visitDateValue = null;
 if ($visitDate !== '') {
     $date = DateTime::createFromFormat('!Y-m-d', $visitDate);
@@ -89,6 +98,7 @@ if ($visitDate !== '') {
     }
 }
 
+// Errors? Back to the form with the typed values and the messages.
 if ($errors) {
     setOldInput([
         'rating' => $rating ?: '', 'accessibility_rating' => $accRating ?: '',
@@ -102,6 +112,8 @@ if ($errors) {
 // A review hidden by a moderator goes back to 'pending' when edited; otherwise it stays as is.
 $status = ($existing && $existing['status'] === 'hidden') ? 'pending' : ($existing['status'] ?? 'approved');
 
+// DATABASE: "INSERT ... ON DUPLICATE KEY UPDATE" = create the review, or if this user
+// already reviewed this venue (unique key user_id + venue_id), update it instead.
 try {
     $stmt = getDB()->prepare(
         'INSERT INTO reviews (venue_id, user_id, rating, accessibility_rating, title, comment, visit_date, status)
@@ -131,6 +143,7 @@ try {
     redirect($formUrl);
 }
 
+// Success message, then back to the venue's reviews section.
 clearOldInput();
 if ($status === 'pending') {
     setFlash('success', 'Thanks! Your updated review will appear once a moderator has checked it.');

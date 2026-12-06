@@ -1,3 +1,9 @@
+/**
+ * MOCK (FAKE) VENUE DATA — used early in development before the database existed.
+ * The live Explore page no longer loads this file: explore.php now gets real
+ * venues from MySQL and passes them to JavaScript as JSON.
+ * Kept for reference / testing only.
+ */
 const venues = [
   {
     id: 1,

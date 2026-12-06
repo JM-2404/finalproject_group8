@@ -3,6 +3,7 @@
  * CATEGORY LINE DRAWINGS (Explore page)
  * Simple original line art shown faintly behind the text of each category card.
  * Decoration only: every drawing is aria-hidden. Colour comes from CSS (currentColor).
+ * Each drawing is a set of SVG <path>/<rect>/<circle> shapes stored as text in $art.
  */
 function categoryArt(string $group): string
 {
@@ -163,6 +164,7 @@ function venueArtKey(array $v): string
             '/engineer|stem|science|lab/i'          => 'lab',
             '/lecture|classroom|teaching/i'         => 'lecture',
         ];
+        // Check the venue name against each pattern; the first match decides the drawing.
         foreach ($byName as $pattern => $key) {
             if (preg_match($pattern, (string) $v['name'])) {
                 return $key;

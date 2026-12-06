@@ -13,6 +13,7 @@
  * Text that does not follow this format is simply shown as it is.
  */
 
+// Lookup tables: day abbreviation => day number (1 = Monday), and number => full name.
 const OH_DAYS = ['mon' => 1, 'tue' => 2, 'wed' => 3, 'thu' => 4, 'fri' => 5, 'sat' => 6, 'sun' => 7];
 const OH_DAY_NAMES = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday',
                       5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
@@ -29,11 +30,13 @@ function parseOpeningHours(?string $text): ?array
         return null;
     }
 
+    // Start with 7 unknown days, then split the text at each ';' (one rule per part).
     $week = array_fill(1, 7, null);
     foreach (preg_split('/\s*;\s*/', $text) as $part) {
         if ($part === '') {
             continue;
         }
+        // Regular expression: group 1 = the days part, group 2 = the times part.
         if (!preg_match('/^([A-Za-z,\- ]+?)\s+(closed|24 ?hours|[0-9:,\- ]+)$/i', $part, $m)) {
             return null;
         }
@@ -97,6 +100,7 @@ function ohMinutes(string $hhmm): int
  */
 function openingStatus(array $week, DateTimeImmutable $now): array
 {
+    // 'N' gives the day number (1 = Monday). Convert the current time to minutes.
     $today   = (int) $now->format('N');
     $minutes = (int) $now->format('G') * 60 + (int) $now->format('i');
     $yesterday = $today === 1 ? 7 : $today - 1;

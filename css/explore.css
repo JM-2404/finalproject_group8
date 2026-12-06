@@ -1,5 +1,8 @@
 /* =====================================
    ACCESSABLE - EXPLORE VENUES
+   Used by: explore.php (also send-request.php, my-requests.php, the account
+   pages and venue-details.php reuse some of these classes).
+   The venue cards themselves are built by js/search.js.
    ===================================== */
 
 .explore {

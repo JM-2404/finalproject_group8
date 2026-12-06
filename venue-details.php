@@ -4,11 +4,21 @@
  * Shows one venue: photo background, history, what it offers, photo gallery,
  * YouTube video, accessibility checklist and "Know before you go".
  * Everything comes from the database. Anything missing is simply left out.
+ *
+ * URL: venue-details.php?id=5   (the id says which venue to show)
+ *
+ * Layout of this file:
+ *   1. PHP: find the venue, handle the Save / Report / Save-needs forms (POST)
+ *   2. PHP: load extra data (content, gallery, features, reviews, hours, map)
+ *   3. PHP: work out the "does this match my needs?" result and the score ring
+ *   4. HTML: print every section of the page
+ *   5. Small JavaScript at the bottom (gallery + copy link)
  */
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/opening-hours.php';
 require_once __DIR__ . '/includes/venue-location.php';
 
+// (int) turns the id from the URL into a whole number (anything else becomes 0).
 $id = (int) ($_GET['id'] ?? 0);
 
 // Find the venue (with score, rating and review count) using Member 4's shared function.
@@ -48,6 +58,7 @@ if ($postAction === 'toggle_favourite' || $postAction === 'report') {
         redirect('login.php');
     }
 
+    // SAVE / UNSAVE: if already saved remove it, otherwise add it (favourites table).
     if ($postAction === 'toggle_favourite') {
         if (isFavourite(currentUserId(), $id)) {
             removeFavourite(currentUserId(), $id);
@@ -59,7 +70,7 @@ if ($postAction === 'toggle_favourite' || $postAction === 'report') {
         redirect($back);
     }
 
-    // Report
+    // REPORT: validate the reason (must be one of $reportReasons) and the details length.
     $reason  = (string) ($_POST['reason'] ?? '');
     $details = trim((string) ($_POST['details'] ?? ''));
     if (!isset($reportReasons[$reason])) {
@@ -73,6 +84,7 @@ if ($postAction === 'toggle_favourite' || $postAction === 'report') {
     // One open report per person, venue and reason is enough.
     $stmt = $db->prepare("SELECT 1 FROM reports WHERE venue_id = ? AND user_id = ? AND reason = ? AND status = 'open'");
     $stmt->execute([$id, currentUserId(), $reason]);
+    // DATABASE: only insert if there is no open report like this already.
     if (!$stmt->fetchColumn()) {
         $db->prepare('INSERT INTO reports (venue_id, user_id, reason, details) VALUES (?, ?, ?, ?)')
            ->execute([$id, currentUserId(), $reason, $details !== '' ? $details : null]);
@@ -142,6 +154,7 @@ if (!preg_match(
 }
 
 // Every feature and its status. A missing record counts as UNKNOWN, never unavailable.
+// DATABASE: LEFT JOIN keeps every feature even when this venue has no row for it.
 $stmt = $db->prepare(
     "SELECT f.feature_key, f.name, f.description, f.icon,
             COALESCE(vf.status, 'unknown') AS status, vf.notes, vf.updated_at
@@ -152,6 +165,7 @@ $stmt = $db->prepare(
 $stmt->execute(['id' => $id]);
 $features = $stmt->fetchAll();
 
+// Sort the features into three lists by status.
 $byStatus = ['available' => [], 'unavailable' => [], 'unknown' => []];
 $hasDemo  = false;
 foreach ($features as $f) {
@@ -194,6 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
         setFlash('info', 'Please log in to save your needs.');
         redirect('login.php');
     }
+    // Keep only real feature keys, then save them to user_preferences.
     $posted = array_filter((array) ($_POST['needs'] ?? []), 'is_string');
     $keys   = array_values(array_intersect($posted, $validKeys));
     saveUserPreferences(currentUserId(), $keys);
@@ -227,6 +242,7 @@ foreach ($needs as $key) {
         $needUnknown[] = $key;
     }
 }
+// Overall result: any missing -> not met; any unknown -> unverified; else met.
 if (!$needs) {
     $needOutcome = 'none';
 } elseif ($needMissing) {
@@ -293,7 +309,7 @@ foreach ($features as $f) {
 }
 
 /* Reviews (approved only) with averages and the 5-to-1 star spread. */
-$reviewData   = getVenueReviews($id);
+$reviewData   = getVenueReviews($id);   // DATABASE: see includes/functions.php
 $reviews      = $reviewData['reviews'];
 $reviewCount  = $reviewData['count'];
 $ratingWords  = [1 => 'Poor', 2 => 'Fair', 3 => 'Good', 4 => 'Very good', 5 => 'Excellent'];
@@ -319,7 +335,7 @@ $initials = function (string $full): string {
 
 /* Opening hours, read in Ghana time. */
 $hoursText  = trim((string) ($extra['opening_hours'] ?? ''));
-$hoursWeek  = parseOpeningHours($hoursText);
+$hoursWeek  = parseOpeningHours($hoursText);   // see includes/opening-hours.php
 $ghanaNow   = new DateTimeImmutable('now', new DateTimeZone('Africa/Accra'));
 $hoursState = $hoursWeek ? openingStatus($hoursWeek, $ghanaNow) : null;
 $todayNum   = (int) $ghanaNow->format('N');
@@ -388,6 +404,7 @@ include 'includes/navigation.php';
                 </a>
             </p>
             <div class="place-hero-actions">
+                <?php // SAVE button (logged-in users): posts back to this page with action=toggle_favourite. ?>
                 <?php if (isLoggedIn()): ?>
                     <form method="post" action="venue-details.php?id=<?= (int) $venue['id'] ?>">
                         <?= csrfField() ?>
@@ -945,6 +962,7 @@ include 'includes/navigation.php';
 </main>
 
 <?php if ($galleryForJs): ?>
+<?php // Gallery photos handed to JavaScript as JSON for the previous/next arrows. ?>
 <script>const galleryPhotos = <?= json_encode($galleryForJs, JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="js/venue-gallery.js"></script>
 <?php endif; ?>

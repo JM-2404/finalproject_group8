@@ -12,6 +12,7 @@
 
 require_once __DIR__ . '/functions.php';
 
+// Not logged in? Send them to the login page.
 if (!isLoggedIn()) {
     // Remember where the visitor was going (project-relative, e.g. "submit-review.php?venue_id=3").
     $root    = realpath(dirname(__DIR__));
@@ -20,6 +21,7 @@ if (!isLoggedIn()) {
     $query   = $_SERVER['QUERY_STRING'] ?? '';
     $target  = safeRedirectTarget($relPath . ($query !== '' ? '?' . $query : ''));
 
+    // A "flash" message is shown once on the next page, then removed.
     setFlash('info', 'Please log in to continue.');
     redirect('login.php?redirect=' . urlencode($target));
 }

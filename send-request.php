@@ -1,7 +1,8 @@
 <?php
 /**
- * SEND A REQUEST TO A VENUE 
+ * SEND A REQUEST TO A VENUE ("Request accessibility info" feature, step 1 of 2)
  * The form a user fills in to ask a venue about accessibility features.
+ * Form posts to actions/feedback-process.php, which saves it in feedback_requests.
  */
 // auth-check.php sends visitors who are not logged in to login.php,
 // then brings them back to this page after they sign in.
@@ -10,6 +11,7 @@ require_once __DIR__ . '/includes/auth-check.php';
 $venueId = (int) ($_GET['venue_id'] ?? 0);
 $db      = getDB();
 
+// DATABASE: get the venue (prepared statement with a :id placeholder).
 $stmt = $db->prepare('SELECT id, name, contact_email FROM venues WHERE id = :id AND is_active = 1');
 $stmt->execute(['id' => $venueId]);
 $venue = $stmt->fetch();
@@ -40,6 +42,7 @@ include 'includes/navigation.php';
 
     <?php displayFlash(); ?>
 
+    <?php // REQUEST FORM: checkboxes (features[]) + message, with the hidden CSRF token. ?>
     <form class="request-form" method="post" action="actions/feedback-process.php">
         <?= csrfField() ?>
         <input type="hidden" name="venue_id" value="<?= (int) $venue['id'] ?>">

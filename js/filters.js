@@ -2,6 +2,7 @@
  * FILTERS (Member 2)
  * Works out how well a venue matches the features the user ticked.
  * Each venue feature has one of three statuses: available, unavailable, unknown.
+ * Used by js/search.js on the Explore page (explore.php loads this file first).
  */
 
 // Display names for each feature key (the keys match the database).

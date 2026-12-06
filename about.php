@@ -4,9 +4,11 @@
  * Mission, how it works, what we believe and the team.
  * To change a name or role, edit the $team list below.
  */
+// session.php only (no database needed on this page) so the menu knows who is logged in.
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/contact-info.php';
 
+// The team: an array of people. The Team section below loops over it to print a card each.
 $team = [
     ['name' => 'Joshua Elvis Hanson',          'role' => 'Chief Executive Officer',
      'about' => 'Sets the vision for AccessAble and leads the team.'],

@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/functions.php';
 
+// function_exists() check stops "cannot redeclare function" errors if loaded twice.
 if (!function_exists('getExploreVenues')) {
 
     /**
@@ -52,7 +53,7 @@ if (!function_exists('getExploreVenues')) {
         return 'assets/venues/' . $slug . '/' . $found[0];
     }
 
-    /** Which of the 5 Explore groups a category belongs to. */
+    /** Which of the 5 Explore groups a category belongs to (lookup table: category slug => group). */
     function exploreGroupForCategory(?string $slug): string
     {
         $map = [
@@ -72,6 +73,7 @@ if (!function_exists('getExploreVenues')) {
     /** All venues for the Explore page, with three-state feature statuses and a photo. */
     function getExploreVenues(): array
     {
+        // DATABASE: start from every active venue (getAllVenues in functions.php), sorted by name.
         $db     = getDB();
         $venues = getAllVenues(['sort' => 'name']);
 
@@ -100,6 +102,8 @@ if (!function_exists('getExploreVenues')) {
             $statuses[(int) $row['venue_id']][$row['feature_key']] = $row['status'];
         }
 
+        // Build one simple array per venue. explore.php turns this into JSON
+        // so js/search.js can search and filter it in the browser.
         $result = [];
         foreach ($venues as $v) {
             $id = (int) $v['id'];

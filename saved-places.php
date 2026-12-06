@@ -1,6 +1,6 @@
 <?php
 /**
- * SAVED PLACES
+ * SAVED PLACES (account page, login required) — the "favourites" feature
  * Venues the logged-in user saved with the "Save this place" button on a venue page.
  */
 // Sends visitors who are not logged in to login.php, then back here.
@@ -17,12 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('saved-places.php');
 }
 
+// DATABASE: the venues this user saved (favourites table), see includes/functions.php.
 $saved = getUserFavourites(currentUserId());
 
 // The user's needs, so each card can say whether the place matches them.
 $needs = getUserPreferences(currentUserId());
 $statuses = [];
 if ($saved && $needs) {
+    // intval makes every id a number, so it is safe to put straight into the IN (...) list.
     $ids = implode(',', array_map('intval', array_column($saved, 'id')));
     $sql = "SELECT vf.venue_id, f.feature_key, vf.status
               FROM venue_features vf JOIN features f ON f.id = vf.feature_id
@@ -56,6 +58,7 @@ include 'includes/navigation.php';
             <?php foreach ($saved as $v): ?>
                 <?php
                     $score = (int) $v['accessibility_score'];
+                    // Colour band for the score badge: high (70+), mid (50-69), low (under 50).
                     $band  = $score >= 70 ? 'high' : ($score >= 50 ? 'mid' : 'low');
                     $image = venueImagePath($v['slug'], $v['image'] ?? null);
 
@@ -96,6 +99,7 @@ include 'includes/navigation.php';
                             <p class="match-badge match-<?= $outcome ?>"><?= $outcomeText[$outcome] ?></p>
                         <?php endif; ?>
                         <p class="request-meta">Saved <?= e(date('j M Y', strtotime($v['saved_at']))) ?></p>
+                        <?php // Remove button: posts back to this same page (handled at the top). ?>
                         <form method="post" action="saved-places.php">
                             <?= csrfField() ?>
                             <input type="hidden" name="venue_id" value="<?= (int) $v['id'] ?>">

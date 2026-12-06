@@ -1,17 +1,20 @@
 <?php
 /**
- * Login page for AccessAble.
- * Form posts to actions/login-process.php
+ * Login page for AccessAble (LOGIN FEATURE, step 1 of 2).
+ * Shows the email/password form. The form posts to actions/login-process.php,
+ * which does the real checking against the database.
  */
 require_once __DIR__ . '/includes/functions.php';
 
+// Already logged in? Skip the form.
 if (isLoggedIn()) {
     redirect(landingPage(isAdmin()));
 }
 
 $redirectTo = safeRedirectTarget($_GET['redirect'] ?? '', '');
-$errors     = getFormErrors();
+$errors     = getFormErrors(); // errors saved by login-process.php after a failed attempt
 
+// Settings read by includes/header.php, then print the shared header and menu.
 $pageTitle  = 'Log In | AccessAble';
 $pageStyles = ['css/auth.css'];
 $showFlashInPage = true; // messages appear inside the form card
@@ -32,10 +35,13 @@ include __DIR__ . '/includes/navigation.php';
             <div class="flash flash-error" role="alert"><?= e($errors['general']) ?></div>
         <?php endif; ?>
 
+        <?php // LOGIN FORM: method=post so the password is not shown in the URL. ?>
         <form action="actions/login-process.php" method="post" class="auth-form" id="login-form" novalidate>
+            <?php // Hidden CSRF token (security) + where to go after logging in. ?>
             <?= csrfField() ?>
             <input type="hidden" name="redirect" value="<?= e($redirectTo) ?>">
 
+            <?php // Email field. old('email') refills what they typed; e() escapes it safely. ?>
             <div class="form-group<?= isset($errors['email']) ? ' has-error' : '' ?>">
                 <label for="email">Email address</label>
                 <input type="email" id="email" name="email" value="<?= e(old('email')) ?>"
@@ -51,6 +57,7 @@ include __DIR__ . '/includes/navigation.php';
                 <div class="password-wrapper">
                     <input type="password" id="password" name="password" autocomplete="current-password" required
                            <?= isset($errors['password']) ? 'aria-invalid="true" aria-describedby="password-error"' : '' ?>>
+                    <?php // Show/Hide password button (handled in js/reviews.js). ?>
                     <button type="button" class="toggle-password" aria-controls="password" aria-pressed="false">Show</button>
                 </div>
                 <?php if (isset($errors['password'])): ?>
@@ -69,5 +76,6 @@ include __DIR__ . '/includes/navigation.php';
 
 <script src="js/reviews.js" defer></script>
 <?php
+// Forget the remembered form values now that they have been shown.
 clearOldInput();
 include __DIR__ . '/includes/footer.php';

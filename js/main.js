@@ -1,7 +1,13 @@
 
 /* =========================================
    ACCESSABLE - MAIN JAVASCRIPT
+   Loaded on every page by includes/footer.php.
+   1. Mobile menu (hamburger) open/close
+   2. Home page search form check (must type something)
+   3. Smooth scrolling for links like #how-it-works
 ========================================= */
+
+// DOMContentLoaded = wait until the HTML has loaded before looking for elements.
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -14,6 +20,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         menuToggle.addEventListener("click", function () {
 
+            // toggle() adds the "open" class if missing, removes it if present (CSS shows/hides the menu).
             const isOpen = navLinks.classList.toggle("open");
 
             menuToggle.setAttribute("aria-expanded", isOpen);
@@ -77,6 +84,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const venueValue = venueInput ? venueInput.value.trim() : "";
             const locationValue = locationInput ? locationInput.value.trim() : "";
 
+            // CLIENT-SIDE VALIDATION: both boxes empty -> stop the form being sent.
             if (!venueValue && !locationValue) {
 
                 event.preventDefault();

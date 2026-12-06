@@ -13,6 +13,7 @@
  *   5. Client-side validation       (all three forms)
  *   6. Delete-review confirmation   (submit-review.php)
  */
+// IIFE wrapper: keeps all variables private to this file. 'use strict' catches common mistakes.
 (function () {
     'use strict';
 
@@ -62,6 +63,7 @@
         }
     }
 
+    /** Simple email pattern check: something@something.something */
     function isValidEmail(value) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
     }
@@ -193,6 +195,7 @@
         button.setAttribute('aria-label', 'Show password');
 
         button.addEventListener('click', function () {
+            // Switching the input type between "password" (dots) and "text" shows/hides it.
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             button.textContent = show ? 'Hide' : 'Show';
@@ -213,6 +216,7 @@
 
         newPassword.addEventListener('input', function () {
             var value = newPassword.value;
+            // One point for each rule passed: length, letters+numbers, mixed case, symbol/long.
             var score = 0;
             if (value.length >= 8) score++;
             if (/[A-Za-z]/.test(value) && /\d/.test(value)) score++;
@@ -228,6 +232,8 @@
     /* ------------------------------------------------------------------
      * 5. Client-side validation
      * ------------------------------------------------------------------ */
+    // Each rule = which field (selector) + a check function that returns an error
+    // message, or nothing when the field is fine. Login form rules first:
     attachValidation(document.getElementById('login-form'), [
         {
             selector: '#email',
@@ -324,6 +330,7 @@
     var deleteForm = document.getElementById('delete-review-form');
     if (deleteForm) {
         deleteForm.addEventListener('submit', function (event) {
+            // confirm() shows OK/Cancel; Cancel stops (preventDefault) the delete.
             if (!window.confirm('Delete your review? This cannot be undone.')) {
                 event.preventDefault();
             }

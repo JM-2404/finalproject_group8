@@ -2,7 +2,15 @@
  * SEARCH, SORT AND DISPLAY (Josh)
  * Uses the "venues" array that explore.php writes into the page
  * and the functions in filters.js.
+ *
+ * How it works (viva summary):
+ *   - explore.php puts the venues from the database into a JS array called `venues`.
+ *   - Every time the user types, ticks a filter or changes a dropdown,
+ *     updateResults() runs: search -> match needs -> filter -> sort -> renderVenues().
+ *   - Nothing is sent back to the server; it all happens instantly in the browser.
  */
+
+// References to the HTML elements on explore.php that we read from / write into.
 
 const venueList = document.getElementById("venue-list");
 const searchInput = document.getElementById("search-input");
@@ -212,6 +220,7 @@ function renderVenues(items) {
 
     html += "</div>";
 
+    // Put the built HTML inside the card and add the card to the page.
     card.innerHTML = html;
     venueList.appendChild(card);
   });
@@ -222,6 +231,7 @@ function renderVenues(items) {
 // Keep venues whose name, parent, location or category contains the search text.
 function searchVenues(text) {
   const q = text.toLowerCase().trim();
+  // filter() keeps only the venues for which this function returns true.
   return venues.filter(function (v) {
     return v.name.toLowerCase().includes(q) ||
            (v.parentVenue || "").toLowerCase().includes(q) ||

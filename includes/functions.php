@@ -1,7 +1,9 @@
 <?php
 /**
- * AccessAble — Shared core functions
- 
+ * AccessAble — Shared core functions (the "toolbox" every page uses)
+ *
+ * Viva tip: if someone asks "where is the database code?", most SELECT/INSERT/
+ * UPDATE/DELETE queries for users, venues, reviews and favourites live here.
  *
  * Include at the top of every page BEFORE includes/header.php:
  *   require_once __DIR__ . '/includes/functions.php';        // pages in the root
@@ -20,6 +22,7 @@
  *   7. Favourites & preferences   getUserFavourites(), addFavourite(), removeFavourite(), isFavourite(), ...
  */
 
+// Load the session (who is logged in) and the database connection (getDB()).
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/../config/database.php';
 
@@ -58,8 +61,8 @@ function url(string $path = ''): string
 /** Redirect to a project path (see url()) and stop. */
 function redirect(string $path): void
 {
-    header('Location: ' . url($path));
-    exit;
+    header('Location: ' . url($path)); // tell the browser to go to another page
+    exit;                               // stop running the rest of this script
 }
 
 /** True if a project page exists (used while teammates' pages are still being built). */
@@ -89,6 +92,7 @@ function venueUrl(int $venueId, string $anchor = ''): string
 /** Store a one-time message shown on the next page. $type: success | error | info | warning */
 function setFlash(string $type, string $message): void
 {
+    // Messages are kept in the session because a redirect loads a brand-new page.
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
 }
 
@@ -150,6 +154,7 @@ function getFormErrors(): array
 function csrfToken(): string
 {
     if (empty($_SESSION['csrf_token'])) {
+        // 32 random bytes as hex = a long secret only this visitor's session knows.
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['csrf_token'];
@@ -164,6 +169,7 @@ function csrfField(): string
 /** True when the submitted token matches the session token. */
 function verifyCsrf(?string $token): bool
 {
+    // hash_equals() compares safely (same time whatever the input) to avoid timing attacks.
     return is_string($token) && !empty($_SESSION['csrf_token'])
         && hash_equals($_SESSION['csrf_token'], $token);
 }
@@ -187,6 +193,7 @@ function safeRedirectTarget(?string $target, ?string $fallback = null): string
 /** Require a POST request with a valid CSRF token, otherwise bounce back. */
 function requirePostWithCsrf(string $backTo): void
 {
+    // Visiting an action URL directly (GET) does nothing, it just sends you back.
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         redirect($backTo);
     }
@@ -205,6 +212,7 @@ function requirePostWithCsrf(string $backTo): void
 /** Full row for the logged-in user (without the password hash), or null. */
 function getCurrentUser(): ?array
 {
+    // Cached in a static variable so we only query the database once per page.
     static $user = false;
     if ($user !== false) {
         return $user;
@@ -212,6 +220,7 @@ function getCurrentUser(): ?array
     if (!isLoggedIn()) {
         return $user = null;
     }
+    // DATABASE: prepared SELECT; only active accounts count as logged in.
     $stmt = getDB()->prepare(
         'SELECT id, full_name, email, role, created_at, last_login_at
            FROM users WHERE id = ? AND is_active = 1'
@@ -233,6 +242,7 @@ function getUserByEmail(string $email): ?array
 function loginUser(array $user): void
 {
     session_regenerate_id(true);
+    // These session values are what the rest of the site checks to know who is logged in.
     $_SESSION['user_id']    = (int) $user['id'];
     $_SESSION['user_name']  = $user['full_name'];
     $_SESSION['user_email'] = $user['email'];
@@ -240,6 +250,7 @@ function loginUser(array $user): void
     $_SESSION['login_time'] = time();
     unset($_SESSION['csrf_token']); // fresh token after privilege change
 
+    // DATABASE: record the time of this login.
     getDB()->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
 }
 
@@ -250,6 +261,7 @@ function loginUser(array $user): void
 /** SQL fragment that computes the 0–100 score for venue alias v. */
 function scoreSqlExpression(): string
 {
+    // Adds up the weight of every feature the venue has marked 'available'.
     return '(SELECT COALESCE(SUM(f.weight), 0)
                FROM venue_features vf
                JOIN features f ON f.id = vf.feature_id
@@ -277,9 +289,12 @@ function scoreSqlExpression(): string
  */
 function getAllVenues(array $filters = []): array
 {
+    // We build the SQL WHERE clause piece by piece depending on which filters were given.
+    // $where holds the conditions, $params holds the values for the :named placeholders.
     $where  = ['v.is_active = 1'];
     $params = [];
 
+    // SEARCH: LIKE '%word%' finds the word anywhere in the name, city, address, etc.
     if (!empty($filters['search'])) {
         $where[] = '(v.name LIKE :s1 OR v.city LIKE :s2 OR v.address LIKE :s3 OR v.description LIKE :s4 OR c.name LIKE :s5)';
         $term = '%' . trim($filters['search']) . '%';
@@ -312,6 +327,7 @@ function getAllVenues(array $filters = []): array
         $params['city'] = $filters['city'];
     }
 
+    // FEATURE FILTER: one EXISTS check per ticked feature, so the venue must have ALL of them.
     if (!empty($filters['features']) && is_array($filters['features'])) {
         foreach (array_values($filters['features']) as $i => $key) {
             $where[] = "EXISTS (SELECT 1 FROM venue_features vfx{$i}
@@ -333,6 +349,7 @@ function getAllVenues(array $filters = []): array
         $params['min_score'] = (int) $filters['min_score'];
     }
 
+    // SORTING: pick the ORDER BY from a fixed list (never from raw user input).
     $orderBy = [
         'score'   => 'accessibility_score DESC, v.name ASC',
         'rating'  => 'avg_rating DESC, review_count DESC, v.name ASC',
@@ -341,6 +358,8 @@ function getAllVenues(array $filters = []): array
         'reviews' => 'review_count DESC, v.name ASC',
     ][$filters['sort'] ?? 'score'] ?? 'accessibility_score DESC, v.name ASC';
 
+    // The main query: venue details + category + parent venue name,
+    // plus the score, average rating and review count calculated by sub-queries.
     $sql = 'SELECT v.id, v.name, v.slug, v.parent_id, p.name AS parent_name,
                    v.category_id, c.name AS category_name, c.slug AS category_slug,
                    v.description, v.address, v.city, v.postcode, v.latitude, v.longitude,
@@ -361,9 +380,12 @@ function getAllVenues(array $filters = []): array
         $sql .= ' LIMIT ' . max(1, (int) $filters['limit']);
     }
 
+    // Run it as a prepared statement with the collected parameters.
     $stmt = getDB()->prepare($sql);
     $stmt->execute($params);
     $venues = $stmt->fetchAll();
+
+    // Convert numbers from text to int/float so PHP and JavaScript treat them as numbers.
 
     foreach ($venues as &$venue) {
         $venue['accessibility_score'] = (int) $venue['accessibility_score'];
@@ -445,11 +467,13 @@ function getVenuesForExplore(array $filters = []): array
  */
 function getVenueById($id, bool $includeInactive = false): ?array
 {
+    // Validate the id: must be a whole number of 1 or more (e.g. from ?id=5 in the URL).
     $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($id === false) {
         return null;
     }
 
+    // DATABASE: one venue + its category and parent venue (LEFT JOIN keeps it even if those are empty).
     $sql = 'SELECT v.*, c.name AS category_name, c.slug AS category_slug, p.name AS parent_name
               FROM venues v
               LEFT JOIN categories c ON c.id = v.category_id
@@ -462,6 +486,7 @@ function getVenueById($id, bool $includeInactive = false): ?array
         return null;
     }
 
+    // Attach features, then score = sum of points of the available features.
     $venue['features']            = getVenueFeatures($id);
     $venue['accessibility_score'] = array_sum(array_column($venue['features'], 'points'));
 
@@ -498,7 +523,7 @@ function getVenueFeatures(int $venueId): array
             'icon'        => $row['icon'],
             'status'      => $row['status'],
             'notes'       => $row['notes'],
-            'points'      => $row['status'] === 'available' ? (int) $row['weight'] : 0,
+            'points'      => $row['status'] === 'available' ? (int) $row['weight'] : 0, // only available features score
         ];
     }
     return $features;
@@ -577,6 +602,7 @@ function getScoreLabel(int $score): string
 function matchVenueToRequirements(array $venueFeatures, array $requiredKeys): array
 {
     $result = ['matched' => [], 'missing' => [], 'unknown' => []];
+    // Sort each of the user's needs into matched / missing / unknown.
     foreach ($requiredKeys as $key) {
         $status = $venueFeatures[$key]['status'] ?? 'unknown';
         if ($status === 'available') {
@@ -607,6 +633,7 @@ function matchVenueToRequirements(array $venueFeatures, array $requiredKeys): ar
  */
 function getVenueReviews($id, ?int $limit = null): array
 {
+    // DATABASE: only APPROVED reviews are shown; JOIN users to get the reviewer's name.
     $sql = "SELECT r.id, r.venue_id, r.user_id, r.rating, r.accessibility_rating, r.title,
                    r.comment, r.visit_date, r.created_at, r.updated_at, u.full_name AS reviewer_name
               FROM reviews r
@@ -707,6 +734,7 @@ function addFavourite($userId, $venueId): bool
     if (!getVenueById($venueId)) {
         return false;
     }
+    // INSERT IGNORE: if it is already saved, MySQL quietly skips the duplicate.
     $stmt = getDB()->prepare('INSERT IGNORE INTO favourites (user_id, venue_id) VALUES (?, ?)');
     return $stmt->execute([(int) $userId, (int) $venueId]);
 }
@@ -719,6 +747,7 @@ function removeFavourite($userId, $venueId): bool
     return $stmt->rowCount() > 0;
 }
 
+/** True if this user has already saved this venue. */
 function isFavourite($userId, $venueId): bool
 {
     $stmt = getDB()->prepare('SELECT 1 FROM favourites WHERE user_id = ? AND venue_id = ?');
@@ -740,6 +769,8 @@ function getUserPreferences($userId): array
 /** Replace a user's needed features with the given feature keys. */
 function saveUserPreferences($userId, array $featureKeys): void
 {
+    // TRANSACTION: delete the old needs and insert the new ones as one unit.
+    // If anything fails, rollBack() undoes everything so data is never half-saved.
     $db = getDB();
     $db->beginTransaction();
     try {
@@ -765,7 +796,7 @@ function recordRecentlyViewed($userId, $venueId): void
 {
     $stmt = getDB()->prepare(
         'INSERT INTO recently_viewed (user_id, venue_id, viewed_at) VALUES (?, ?, NOW())
-         ON DUPLICATE KEY UPDATE viewed_at = NOW()'
+         ON DUPLICATE KEY UPDATE viewed_at = NOW()' // already viewed before? just update the time
     );
     $stmt->execute([(int) $userId, (int) $venueId]);
 }

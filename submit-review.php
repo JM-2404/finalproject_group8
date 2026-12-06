@@ -1,11 +1,16 @@
 <?php
 /**
- * AccessAble — Write or edit a review
- 
+ * AccessAble — Write or edit a review (REVIEWS FEATURE, step 1 of 2)
+ *
+ * Shows the review form (two star ratings, title, review text, visit date).
+ * If the user already reviewed this venue, the form opens in "edit" mode.
  * Link here from venue-details.php:  submit-review.php?venue_id=<id>
  * Form posts to actions/review-process.php
  */
+// LOGIN REQUIRED: auth-check.php sends visitors to login.php first.
 require_once __DIR__ . '/includes/auth-check.php';
+
+// DATABASE: load the venue from ?venue_id= in the URL.
 
 $venue = getVenueById($_GET['venue_id'] ?? null);
 if (!$venue) {
@@ -14,12 +19,14 @@ if (!$venue) {
 }
 
 $userId   = currentUserId();
+// Have they reviewed this venue before? If yes, we are editing.
 $existing = getUserReview($userId, (int) $venue['id']);
 $isEdit   = $existing !== null;
 $errors   = getFormErrors();
 
 // Refill from the last failed submission, otherwise from the saved review.
 $hasOld = !empty($_SESSION['old_input']);
+// $value('title') returns the value to show in a field (an anonymous function / closure).
 $value  = function (string $key) use ($existing, $hasOld): string {
     if ($hasOld) {
         return old($key);
@@ -30,7 +37,11 @@ $value  = function (string $key) use ($existing, $hasOld): string {
 $ratingLabels = [1 => 'Poor', 2 => 'Fair', 3 => 'Good', 4 => 'Very good', 5 => 'Excellent'];
 $today        = date('Y-m-d');
 
-/** Accessible star-rating control built from radio buttons. */
+/**
+ * Accessible star-rating control built from radio buttons.
+ * Builds the HTML as a string: 5 radio inputs styled as stars by css/auth.css,
+ * with hidden text so screen readers say e.g. "4 stars – Very good".
+ */
 function starRadioGroup(string $name, string $legend, string $hint, string $current, array $labels, array $errors): string
 {
     $err  = $errors[$name] ?? null;
@@ -74,6 +85,7 @@ include __DIR__ . '/includes/navigation.php';
     </nav>
 
     <div class="review-layout">
+        <?php // LEFT: summary of the venue being reviewed (image, score, features). ?>
         <aside class="review-venue-summary" aria-label="Venue summary">
             <?php if (!empty($venue['image'])): ?>
                 <img src="<?= e($venue['image']) ?>" alt="" class="review-venue-image">
@@ -118,6 +130,7 @@ include __DIR__ . '/includes/navigation.php';
                 <div class="flash flash-error" role="alert"><?= e($errors['general']) ?></div>
             <?php endif; ?>
 
+            <?php // REVIEW FORM -> actions/review-process.php (action=save). ?>
             <form action="actions/review-process.php" method="post" class="auth-form review-form" id="review-form" novalidate>
                 <?= csrfField() ?>
                 <input type="hidden" name="action" value="save">
@@ -146,6 +159,7 @@ include __DIR__ . '/includes/navigation.php';
                               placeholder="What worked well? What was difficult? Mention entrances, toilets, lifts, parking, staff help…"
                               aria-describedby="comment-count<?= isset($errors['comment']) ? ' comment-error' : '' ?>"
                               <?= isset($errors['comment']) ? 'aria-invalid="true"' : '' ?>><?= e($value('comment')) ?></textarea>
+                    <?php // Live character counter, updated by js/reviews.js. ?>
                     <p class="char-counter" id="comment-count" data-for="comment" data-min="20" data-max="2000" aria-live="polite"></p>
                     <?php if (isset($errors['comment'])): ?>
                         <p class="field-error" id="comment-error"><?= e($errors['comment']) ?></p>
@@ -168,6 +182,7 @@ include __DIR__ . '/includes/navigation.php';
                 </div>
             </form>
 
+            <?php // DELETE button (only in edit mode). Sends action=delete to the same handler. ?>
             <?php if ($isEdit): ?>
                 <form action="actions/review-process.php" method="post" class="delete-review-form" id="delete-review-form">
                     <?= csrfField() ?>

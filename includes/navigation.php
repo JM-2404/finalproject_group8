@@ -1,6 +1,9 @@
 <?php
 /**
  * MAIN NAVIGATION (Member 1's file, updated to show login state)
+ * Included on every page right after header.php. It shows TWO different menus:
+ *   - logged in  -> top bar with account links + slide-out drawer menu (js/drawer.js)
+ *   - logged out -> normal top menu with Log in / Get Started (mobile toggle in js/main.js)
  * session.php only reads the session, it needs no database, so pages that
  * don't use the database (like index.php) still know who is logged in.
  */
@@ -31,6 +34,7 @@ if (isLoggedIn()) {
 }
 ?>
 
+<?php // ===== MENU 1: shown when the user IS logged in ===== ?>
 <?php if (isLoggedIn()): ?>
 <?php
     // Logged in: the main pages live in a slide-out menu on the left (☰),
@@ -99,6 +103,7 @@ if (isLoggedIn()) {
 </nav>
 <script src="js/drawer.js" defer></script>
 
+<?php // ===== MENU 2: shown when the user is NOT logged in ===== ?>
 <?php else: ?>
 <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
@@ -108,6 +113,7 @@ if (isLoggedIn()) {
             <span>Access<span class="brand-highlight">Able</span></span>
         </a>
 
+        <?php // Hamburger button for small screens; aria-expanded tells screen readers if the menu is open. ?>
         <button class="menu-toggle"
                 id="menuToggle"
                 aria-label="Open navigation menu"
@@ -120,6 +126,7 @@ if (isLoggedIn()) {
 
         <div class="nav-links" id="navLinks">
 
+            <?php // Loop through $navLinks; the current page gets class "active". ?>
             <?php foreach ($navLinks as $file => $label): ?>
                 <a href="<?= $file ?>"
                    <?= $currentPage === $file ? 'class="active" aria-current="page"' : '' ?>>
